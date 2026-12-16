@@ -1,19 +1,12 @@
 import "dotenv/config";
-
 import { createServer } from "node:http";
-
 import { createApp } from "./app.js";
-
 import connectDB from "./config/db.js";
-
 import { initializeSocket } from "./sockets/index.js";
-
 import logger from "./config/logger.js";
 
 const app = createApp();
-
 const httpServer = createServer(app);
-
 const io = initializeSocket(httpServer);
 
 app.set("io", io);
