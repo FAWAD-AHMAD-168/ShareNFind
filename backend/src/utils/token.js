@@ -5,8 +5,8 @@ import { nanoid } from "nanoid";
 import { AUTH } from "../config/auth-config.js";
 
 const getAccessSecret = () => {
-  const secret = process.env.ACCESS_JWT_SECRET;
-  if (!secret) throw new Error("ACCESS_JWT_SECRET is not set in .env");
+  const secret = process.env.ACCESS_TOKEN_SECRET;
+  if (!secret) throw new Error("ACCESS_TOKEN_SECRET is not set in .env");
   return secret;
 };
 
