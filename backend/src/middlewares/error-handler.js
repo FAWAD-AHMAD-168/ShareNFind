@@ -1,11 +1,27 @@
+import multer from "multer";
 import ApiError from "../utils/api-error.js";
+import logger from "../config/logger.js";
+import { removeLocalFiles } from "../utils/file-cleanup.js";
+import { MAX_IMAGE_SIZE_MB } from "./upload.js";
 
 export const notFound = (req, _res, next) => {
   next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 };
 
+const MULTER_MESSAGES = {
+  LIMIT_FILE_SIZE: `Each image must be ${MAX_IMAGE_SIZE_MB} MB or smaller.`,
+  LIMIT_FILE_COUNT: "Too many files.",
+  LIMIT_UNEXPECTED_FILE: "Unexpected file field.",
+};
+
 const toApiError = (err) => {
   if (err instanceof ApiError) return err;
+
+  // Upload errors (file too large, wrong field name, too many files)
+  if (err instanceof multer.MulterError) {
+    const status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    return new ApiError(status, MULTER_MESSAGES[err.code] ?? err.message, [{ field: err.field, code: err.code }]);
+  }
 
   // Mongoose schema validation
   if (err.name === "ValidationError" && err.errors) {
@@ -24,6 +40,7 @@ const toApiError = (err) => {
     return new ApiError(400, `Invalid value for ${err.path}`);
   }
 
+  // Malformed JSON body
   if (err.type === "entity.parse.failed") {
     return new ApiError(400, "Request body is not valid JSON");
   }
@@ -31,14 +48,15 @@ const toApiError = (err) => {
   return new ApiError(500, "Internal server error");
 };
 
-// Express needs all four parameters to recognise this as an error handler
-// eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, _next) => {
+  // Don't leave uploaded files on disk when a request fails
+  removeLocalFiles(req);
+
   const apiError = toApiError(err);
   const isProd = process.env.NODE_ENV === "production";
 
   if (apiError.statusCode >= 500) {
-    console.error(`[${req.method} ${req.originalUrl}]`, err);
+    logger.error({ err, method: req.method, url: req.originalUrl }, "Request error occurred");
   }
 
   res.status(apiError.statusCode).json({
