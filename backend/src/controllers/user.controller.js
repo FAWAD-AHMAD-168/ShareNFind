@@ -1,15 +1,15 @@
 // src/controllers/user-controller.js
 import { matchedData } from "express-validator";
-import asyncHandler from "../utils/async-handler.js";
-import ApiResponse from "../utils/api-response.js";
-import { toPublicUser } from "../utils/serializers.js";
+import asyncHandler from "../utils/http/async-handler.js";
+import ApiResponse from "../utils/http/api-response.js";
+import { toPublicUser } from "../utils/format/serializers.js";
 import {
   updateProfile,
   updateAvatar,
   removeAvatar,
   getMissingProfileFields,
   canSubmitVerification,
-} from "../services/user-service.js";
+} from "../services/user.service.js";
 
 // Everything the frontend needs for the profile / onboarding screen
 const profilePayload = (user) => ({

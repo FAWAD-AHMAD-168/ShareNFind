@@ -1,6 +1,6 @@
 import multer from "multer";
-import ApiError from "../utils/api-error.js";
-import { generateUid } from "../utils/id.js";
+import ApiError from "../utils/http/api-error.js";
+import { generateUid } from "../utils/format/id.js";
 
 const UPLOADS_DIR = process.env.UPLOADS_DIR || "src/uploads/";
 

@@ -3,7 +3,9 @@ import { body } from "express-validator";
 const NAME = /^[\p{L} .'-]+$/u; // letters in any language, spaces, . ' -
 const PK_MOBILE = /^(\+92|0)3\d{9}$/; // 03001234567 or +923001234567
 const UNIVERSITY_ID = /^[A-Z0-9/-]+$/; // e.g. 21011519-001
-const DEPARTMENTS = [
+
+// Students and academic employees (teachers, lab staff, department clerks)
+export const ACADEMIC_DEPARTMENTS = [
   "Education",
   "English",
   "Islamic Studies",
@@ -39,7 +41,22 @@ const DEPARTMENTS = [
   "Software Engineering",
 ];
 
-const PROGRAMS= ["BS", "MS", "MPhil", "PhD"]
+// Employees only
+export const NON_ACADEMIC_DEPARTMENTS = [
+  "Administration Office", // includes the treasurer's office
+  "Registrar Office",
+  "Examinations",
+  "Library",
+  "IT Services",
+  "Transport",
+  "Security",
+  "Hostels",
+  "Other Office",
+];
+
+export const ALL_DEPARTMENTS = [...ACADEMIC_DEPARTMENTS, ...NON_ACADEMIC_DEPARTMENTS];
+
+export const PROGRAMS = ["BS", "MS", "MPhil", "PhD"];
 
 const text = (field, label, { min = 2, max = 100 } = {}) =>
   body(field)
@@ -51,13 +68,26 @@ const text = (field, label, { min = 2, max = 100 } = {}) =>
     .isLength({ min, max })
     .withMessage(`${label} must be ${min} to ${max} characters`);
 
+// Allows a field only for the given role. Needs req.user, so run auth middleware first.
+const onlyFor = (role, label) => (_value, { req }) => {
+  if (req.user?.role !== role) throw new Error(`${label} is only for ${role}s`);
+  return true;
+};
+
 export const updateProfileValidator = [
   text("fullName", "Full name")
     .bail()
     .matches(NAME)
     .withMessage("Full name can only contain letters, spaces, dots, apostrophes and hyphens"),
 
-  text("department", "Department").bail().isIn(DEPARTMENTS).withMessage("Please choose a valid department"),
+  // Employees can choose any department, students only academic ones
+  text("department", "Department")
+    .bail()
+    .isIn(ALL_DEPARTMENTS)
+    .withMessage("Please choose a valid department")
+    .bail()
+    .custom((value, { req }) => req.user?.role === "employee" || ACADEMIC_DEPARTMENTS.includes(value))
+    .withMessage("Students must choose an academic department"),
 
   text("universityIdNumber", "University ID number", { min: 3, max: 30 })
     .bail()
@@ -65,11 +95,24 @@ export const updateProfileValidator = [
     .matches(UNIVERSITY_ID)
     .withMessage("University ID number can only contain letters, numbers, - and /"),
 
-  text("program", "Program").bail().isIn(PROGRAMS).withMessage("Please choose a valid program"),
+  // Student fields
+  text("program", "Program")
+    .bail()
+    .isIn(PROGRAMS)
+    .withMessage("Please choose a valid program")
+    .bail()
+    .custom(onlyFor("student", "Program")),
 
-  body("semester").optional().isInt({ min: 1, max: 8 }).withMessage("Semester must be a number.").toInt(),
+  body("semester")
+    .optional()
+    .isInt({ min: 1, max: 8 })
+    .withMessage("Semester must be a number from 1 to 8")
+    .bail()
+    .toInt()
+    .custom(onlyFor("student", "Semester")),
 
-  text("designation", "Designation"),
+  // Employee field
+  text("designation", "Designation").bail().custom(onlyFor("employee", "Designation")),
 
   // Optional fields
   body("phone")

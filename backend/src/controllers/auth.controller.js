@@ -1,9 +1,9 @@
-import asyncHandler from "../utils/async-handler.js";
-import ApiResponse from "../utils/api-response.js";
-import * as authService from "../services/auth-service.js";
-import { rotateSession, revokeSessionByRefreshToken } from "../services/session-service.js";
-import { setAuthCookies, clearAuthCookies } from "../utils/cookies.js";
-import { toPublicUser } from "../utils/serializers.js";
+import asyncHandler from "../utils/http/async-handler.js";
+import ApiResponse from "../utils/http/api-response.js";
+import * as authService from "../services/auth.service.js";
+import { rotateSession, revokeSessionByRefreshToken } from "../services/session.service.js";
+import { setAuthCookies, clearAuthCookies } from "../utils/auth/cookies.js";
+import { toPublicUser } from "../utils/format/serializers.js";
 import { AUTH } from "../config/auth-config.js";
 
 // Browser info for the Session document (the browser sends User-Agent automatically)

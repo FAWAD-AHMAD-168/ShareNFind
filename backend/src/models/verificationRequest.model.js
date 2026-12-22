@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { generateUid } from "../utils/id.js";
+import { generateUid } from "../utils/format/id.js";
 
 //  "ENROLLMENT_LETTER", "EMPLOYMENT_LETTER" will be added later if  updation is required
 export const DOCUMENT_TYPES = ["UNIVERSITY_ID_CARD"];

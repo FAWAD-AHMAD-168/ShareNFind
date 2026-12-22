@@ -1,8 +1,8 @@
-// src/utils/token.js
+// src/utils/auth/token.js
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
-import { AUTH } from "../config/auth-config.js";
+import { AUTH } from "../../config/auth-config.js";
 
 const getAccessSecret = () => {
   const secret = process.env.ACCESS_TOKEN_SECRET;

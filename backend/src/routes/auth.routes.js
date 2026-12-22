@@ -9,16 +9,16 @@ import {
   forgotPassword,
   resetPassword,
   getMe,
-} from "../controllers/auth-controller.js";
+} from "../controllers/auth.controller.js";
 import {
   registerValidator,
   verifyEmailValidator,
   emailOnlyValidator,
   loginValidator,
   resetPasswordValidator,
-} from "../validators/auth-validator.js";
+} from "../validators/auth.validator.js";
 import { validate } from "../middlewares/validate.js";
-import { authenticate } from "../middlewares/auth-middleware.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 

@@ -1,5 +1,5 @@
-// src/utils/cookies.js
-import { AUTH } from "../config/auth-config.js";
+// src/utils/auth/cookies.js
+import { AUTH } from "../../config/auth-config.js";
 
 const baseOptions = () => {
   const isProd = process.env.NODE_ENV === "production";

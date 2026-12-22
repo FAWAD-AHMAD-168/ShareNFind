@@ -1,13 +1,28 @@
 import { Router } from "express";
 import upload from "../middlewares/upload.js";
-import { authenticate, requireActive } from "../middlewares/auth-middleware.js";
-import { submitMyVerification, getMyVerification } from "../controllers/verification-controller.js";
+import { validate } from "../middlewares/validate.js";
+import { authenticate, requireActive, requireRole } from "../middlewares/auth.middleware.js";
+import {
+  listRequestsValidator,
+  requestIdParamValidator,
+  rejectRequestValidator,
+} from "../validators/verification.validator.js";
+import {
+  submitMyVerification,
+  getMyVerification,
+  listVerificationRequests,
+  getVerificationRequest,
+  approveVerificationRequest,
+  rejectVerificationRequest,
+} from "../controllers/verification.controller.js";
 
-const router = Router();
+/* ---------------- User routes ---------------- */
 
-router.use(authenticate, requireActive);
+export const verificationRoutes = Router();
 
-router.post(
+verificationRoutes.use(authenticate, requireActive);
+
+verificationRoutes.post(
   "/",
   upload.fields([
     { name: "documentFront", maxCount: 1 },
@@ -16,6 +31,19 @@ router.post(
   submitMyVerification,
 );
 
-router.get("/me", getMyVerification);
+verificationRoutes.get("/me", getMyVerification);
 
-export default router;
+/* ---------------- Admin routes  ---------------- */
+
+export const adminVerificationRoutes = Router();
+
+// Applied once to every admin route below
+adminVerificationRoutes.use(authenticate, requireActive, requireRole("ADMIN"));
+
+adminVerificationRoutes.get("/", listRequestsValidator, validate, listVerificationRequests);
+
+adminVerificationRoutes.get("/:requestId", requestIdParamValidator, validate, getVerificationRequest);
+
+adminVerificationRoutes.patch("/:requestId/approve", requestIdParamValidator, validate, approveVerificationRequest);
+
+adminVerificationRoutes.patch("/:requestId/reject", rejectRequestValidator, validate, rejectVerificationRequest);

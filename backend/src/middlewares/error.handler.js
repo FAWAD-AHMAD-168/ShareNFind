@@ -1,7 +1,7 @@
 import multer from "multer";
-import ApiError from "../utils/api-error.js";
+import ApiError from "../utils/http/api-error.js";
 import logger from "../config/logger.js";
-import { removeLocalFiles } from "../utils/file-cleanup.js";
+import { removeLocalFiles } from "../utils/files/file-cleanup.js";
 import { MAX_IMAGE_SIZE_MB } from "./upload.js";
 
 export const notFound = (req, _res, next) => {

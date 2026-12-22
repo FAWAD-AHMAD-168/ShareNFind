@@ -1,16 +1,9 @@
 // src/services/user-service.js
-import ApiError from "../utils/api-error.js";
-import { uploadOnCloudinary, deleteFromCloudinary } from "./cloudinary-service.js";
+import ApiError from "../utils/http/api-error.js";
+import { uploadOnCloudinary, deleteFromCloudinary } from "./cloudinary.service.js";
 
 // Checked by the admin against the ID card, so they are locked while PENDING or APPROVED
-export const IDENTITY_FIELDS = [
-  "fullName",
-  "department",
-  "universityIdNumber",
-  "program",
-  "semester",
-  "designation",
-];
+export const IDENTITY_FIELDS = ["fullName", "department", "universityIdNumber", "program", "semester", "designation"];
 
 const LOCKED_STATUSES = ["PENDING", "APPROVED"];
 
@@ -29,8 +22,7 @@ export const getMissingProfileFields = (user) =>
   (REQUIRED_FIELDS[user.affiliation] ?? []).filter((field) => isEmpty(user.profile?.[field]));
 
 export const canSubmitVerification = (user) =>
-  ["NOT_SUBMITTED", "REJECTED"].includes(user.identityStatus) &&
-  getMissingProfileFields(user).length === 0;
+  ["NOT_SUBMITTED", "REJECTED"].includes(user.identityStatus) && getMissingProfileFields(user).length === 0;
 
 // `updates` only contains validated fields (matchedData in the controller)
 export const updateProfile = async (user, updates) => {

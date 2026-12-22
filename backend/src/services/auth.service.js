@@ -2,10 +2,10 @@
 // Business logic only. No req/res here: controllers pass plain values in.
 import bcrypt from "bcryptjs";
 import User from "../models/user.model.js";
-import ApiError from "../utils/api-error.js";
+import ApiError from "../utils/http/api-error.js";
 import { AUTH } from "../config/auth-config.js";
-import { issueOtp, consumeOtp } from "./otp-service.js";
-import { createSession, revokeAllUserSessions } from "./session-service.js";
+import { issueOtp, consumeOtp } from "./otp.service.js";
+import { createSession, revokeAllUserSessions } from "./session.service.js";
 
 const hashPassword = (plain) => bcrypt.hash(plain, AUTH.BCRYPT_ROUNDS);
 
@@ -13,9 +13,7 @@ export const registerUser = async ({ email, password, affiliation }) => {
   const existing = await User.findOne({ email });
 
   if (existing?.emailVerified) {
-    throw new ApiError(409, "An account with this email already exists.", [
-      { code: "EMAIL_TAKEN" },
-    ]);
+    throw new ApiError(409, "An account with this email already exists.", [{ code: "EMAIL_TAKEN" }]);
   }
 
   let user;
@@ -41,14 +39,10 @@ export const verifyEmail = async ({ email, otp }, meta) => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    throw new ApiError(400, "This code has expired. Please request a new one.", [
-      { code: "OTP_EXPIRED" },
-    ]);
+    throw new ApiError(400, "This code has expired. Please request a new one.", [{ code: "OTP_EXPIRED" }]);
   }
   if (user.emailVerified) {
-    throw new ApiError(409, "Email is already verified. Please log in.", [
-      { code: "EMAIL_ALREADY_VERIFIED" },
-    ]);
+    throw new ApiError(409, "Email is already verified. Please log in.", [{ code: "EMAIL_ALREADY_VERIFIED" }]);
   }
 
   await consumeOtp(user, "EMAIL_VERIFICATION", otp);
@@ -77,9 +71,7 @@ export const loginUser = async ({ email, password }, meta) => {
     throw new ApiError(401, "Invalid email or password.", [{ code: "INVALID_CREDENTIALS" }]);
   }
   if (!user.emailVerified) {
-    throw new ApiError(403, "Please verify your email before logging in.", [
-      { code: "EMAIL_NOT_VERIFIED" },
-    ]);
+    throw new ApiError(403, "Please verify your email before logging in.", [{ code: "EMAIL_NOT_VERIFIED" }]);
   }
   if (user.accountStatus !== "ACTIVE") {
     throw new ApiError(403, `Your account is ${user.accountStatus.toLowerCase()}.`, [
@@ -105,9 +97,7 @@ export const resetPassword = async ({ email, otp, newPassword }) => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    throw new ApiError(400, "This code has expired. Please request a new one.", [
-      { code: "OTP_EXPIRED" },
-    ]);
+    throw new ApiError(400, "This code has expired. Please request a new one.", [{ code: "OTP_EXPIRED" }]);
   }
 
   await consumeOtp(user, "PASSWORD_RESET", otp);

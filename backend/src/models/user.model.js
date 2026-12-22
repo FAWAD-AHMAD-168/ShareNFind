@@ -1,6 +1,6 @@
 // src/models/user.model.js
 import mongoose from "mongoose";
-import { generateUid } from "../utils/id.js";
+import { generateUid } from "../utils/format/id.js";
 
 export const AFFILIATIONS = ["STUDENT", "EMPLOYEE"];
 export const ROLES = ["MEMBER", "ADMIN"]; // MODERATOR, SUPER_ADMIN can be added in a later phase

@@ -1,7 +1,7 @@
 // src/services/session-service.js
 import Session from "../models/session.model.js";
 import User from "../models/user.model.js";
-import ApiError from "../utils/api-error.js";
+import ApiError from "../utils/http/api-error.js";
 import { AUTH } from "../config/auth-config.js";
 import {
   signAccessToken,
@@ -10,7 +10,7 @@ import {
   isRefreshSecretMatch,
   buildRefreshToken,
   parseRefreshToken,
-} from "../utils/token.js";
+} from "../utils/auth/token.js";
 
 const buildAccessToken = (user, session) =>
   signAccessToken({ userId: user.userId, sessionId: session.sessionId, role: user.role });

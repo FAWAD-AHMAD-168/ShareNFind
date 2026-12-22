@@ -1,6 +1,6 @@
 // src/models/session.model.js
 import mongoose from "mongoose";
-import { generateUid } from "../utils/id.js";
+import { generateUid } from "../utils/format/id.js";
 
 const sessionSchema = new mongoose.Schema(
   {

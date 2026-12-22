@@ -1,6 +1,6 @@
 // src/services/email-service.js
 // Every email the app sends is defined here. resend-email.js only delivers them.
-import sendEmail from "./resend-email.js";
+import sendEmail from "./resend.email.js";
 import logger from "../config/logger.js";
 
 // Escape user-written text (names, rejection reasons, item titles) before putting it in HTML

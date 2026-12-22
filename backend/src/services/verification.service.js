@@ -1,13 +1,10 @@
 // src/services/verification-service.js
 import User from "../models/user.model.js";
 import VerificationRequest from "../models/verificationRequest.model.js";
-import ApiError from "../utils/api-error.js";
-import { uploadOnCloudinary, deleteFromCloudinary } from "./cloudinary-service.js";
-import {
-  sendVerificationApprovedEmail,
-  sendVerificationRejectedEmail,
-} from "./email-service.js";
-import { getMissingProfileFields } from "./user-service.js";
+import ApiError from "../utils/http/api-error.js";
+import { uploadOnCloudinary, deleteFromCloudinary } from "./cloudinary.service.js";
+import { sendVerificationApprovedEmail, sendVerificationRejectedEmail } from "./email.service.js";
+import { getMissingProfileFields } from "./user.service.js";
 
 const DOCUMENTS_FOLDER = "verification-documents";
 
@@ -23,9 +20,7 @@ const deleteUploads = (uploads) => {
 
 export const submitVerification = async (user, { frontFile, backFile }) => {
   if (user.identityStatus === "PENDING") {
-    throw new ApiError(409, "Your verification is already being reviewed.", [
-      { code: "VERIFICATION_PENDING" },
-    ]);
+    throw new ApiError(409, "Your verification is already being reviewed.", [{ code: "VERIFICATION_PENDING" }]);
   }
   if (user.identityStatus === "APPROVED") {
     throw new ApiError(409, "Your account is already approved.", [{ code: "ALREADY_APPROVED" }]);
@@ -68,9 +63,7 @@ export const submitVerification = async (user, { frontFile, backFile }) => {
     deleteUploads([front, back]);
     // The partial unique index allows only one PENDING request per user
     if (err.code === 11000) {
-      throw new ApiError(409, "Your verification is already being reviewed.", [
-        { code: "VERIFICATION_PENDING" },
-      ]);
+      throw new ApiError(409, "Your verification is already being reviewed.", [{ code: "VERIFICATION_PENDING" }]);
     }
     throw err;
   }
@@ -81,8 +74,7 @@ export const submitVerification = async (user, { frontFile, backFile }) => {
   return request;
 };
 
-export const getMyLatestRequest = (user) =>
-  VerificationRequest.findOne({ user: user._id }).sort({ createdAt: -1 });
+export const getMyLatestRequest = (user) => VerificationRequest.findOne({ user: user._id }).sort({ createdAt: -1 });
 
 /* ------------------------------------------------------------------ */
 /* Admin side                                                          */
@@ -132,27 +124,19 @@ const reviewRequest = async (requestId, admin, { status, rejectionReason }) => {
       ? { status, reviewedBy: admin._id, reviewedAt: new Date(), $unset: { rejectionReason: 1 } }
       : { status, reviewedBy: admin._id, reviewedAt: new Date(), rejectionReason };
 
-  const request = await VerificationRequest.findOneAndUpdate(
-    { requestId, status: "PENDING" },
-    update,
-    { returnDocument: "after" },
-  );
+  const request = await VerificationRequest.findOneAndUpdate({ requestId, status: "PENDING" }, update, {
+    returnDocument: "after",
+  });
 
   if (!request) {
     const exists = await VerificationRequest.exists({ requestId });
     if (!exists) {
       throw new ApiError(404, "Verification request not found.", [{ code: "REQUEST_NOT_FOUND" }]);
     }
-    throw new ApiError(409, "This request has already been reviewed.", [
-      { code: "ALREADY_REVIEWED" },
-    ]);
+    throw new ApiError(409, "This request has already been reviewed.", [{ code: "ALREADY_REVIEWED" }]);
   }
 
-  const user = await User.findByIdAndUpdate(
-    request.user,
-    { identityStatus: status },
-    { returnDocument: "after" },
-  );
+  const user = await User.findByIdAndUpdate(request.user, { identityStatus: status }, { returnDocument: "after" });
 
   // Notification emails never fail the admin's action (sendQuietly logs errors)
   if (user) {
@@ -167,8 +151,7 @@ const reviewRequest = async (requestId, admin, { status, rejectionReason }) => {
   return getRequestByRequestId(requestId);
 };
 
-export const approveRequest = (requestId, admin) =>
-  reviewRequest(requestId, admin, { status: "APPROVED" });
+export const approveRequest = (requestId, admin) => reviewRequest(requestId, admin, { status: "APPROVED" });
 
 export const rejectRequest = (requestId, admin, reason) =>
   reviewRequest(requestId, admin, { status: "REJECTED", rejectionReason: reason });

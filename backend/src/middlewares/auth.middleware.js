@@ -1,8 +1,8 @@
 import User from "../models/user.model.js";
 import Session from "../models/session.model.js";
-import ApiError from "../utils/api-error.js";
-import asyncHandler from "../utils/async-handler.js";
-import { verifyAccessToken } from "../utils/token.js";
+import ApiError from "../utils/http/api-error.js";
+import asyncHandler from "../utils/http/async-handler.js";
+import { verifyAccessToken } from "../utils/auth/token.js";
 import { AUTH } from "../config/auth-config.js";
 
 const extractAccessToken = (req) => {

@@ -1,7 +1,7 @@
-// src/utils/otp.js
+// src/utils/auth/otp.js
 import bcrypt from "bcryptjs";
 import { customAlphabet } from "nanoid";
-import { AUTH } from "../config/auth-config.js";
+import { AUTH } from "../../config/auth-config.js";
 
 // 6-digit numeric code, e.g. "048213" (nanoid uses a secure random source)
 export const generateOtp = customAlphabet("0123456789", 6);

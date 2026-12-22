@@ -1,5 +1,5 @@
 import { validationResult } from "express-validator";
-import ApiError from "../utils/api-error.js";
+import ApiError from "../utils/http/api-error.js";
 
 export const validate = (req, _res, next) => {
   const result = validationResult(req);

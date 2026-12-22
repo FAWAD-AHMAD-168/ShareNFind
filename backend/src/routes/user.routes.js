@@ -1,14 +1,9 @@
 import { Router } from "express";
 import upload from "../middlewares/upload.js";
 import { validate } from "../middlewares/validate.js";
-import { authenticate, requireActive } from "../middlewares/auth-middleware.js";
-import { updateProfileValidator } from "../validators/user-validator.js";
-import {
-  getMyProfile,
-  updateMyProfile,
-  updateMyAvatar,
-  removeMyAvatar,
-} from "../controllers/user-controller.js";
+import { authenticate, requireActive } from "../middlewares/auth.middleware.js";
+import { updateProfileValidator } from "../validators/user.validator.js";
+import { getMyProfile, updateMyProfile, updateMyAvatar, removeMyAvatar } from "../controllers/user.controller.js";
 
 const router = Router();
 

@@ -1,10 +1,10 @@
 // src/services/otp-service.js
 import Otp from "../models/otp.model.js";
-import ApiError from "../utils/api-error.js";
+import ApiError from "../utils/http/api-error.js";
 import logger from "../config/logger.js";
 import { AUTH } from "../config/auth-config.js";
-import { generateOtp, hashOtp, isOtpMatch } from "../utils/otp.js";
-import { sendOtpEmail } from "./email-service.js";
+import { generateOtp, hashOtp, isOtpMatch } from "../utils/auth/otp.js";
+import { sendOtpEmail } from "./email.service.js";
 
 const isProd = () => process.env.NODE_ENV === "production";
 
@@ -49,9 +49,7 @@ export const issueOtp = async (user, purpose) => {
       return;
     }
     await record.deleteOne();
-    throw new ApiError(502, "We could not send the email. Please try again shortly.", [
-      { code: "EMAIL_SEND_FAILED" },
-    ]);
+    throw new ApiError(502, "We could not send the email. Please try again shortly.", [{ code: "EMAIL_SEND_FAILED" }]);
   }
 };
 
@@ -62,16 +60,12 @@ export const consumeOtp = async (user, purpose, otp) => {
   // The TTL index deletes expired codes only about once a minute, so check expiry here too
   if (!record || record.expiresAt.getTime() <= Date.now()) {
     if (record) await record.deleteOne();
-    throw new ApiError(400, "This code has expired. Please request a new one.", [
-      { code: "OTP_EXPIRED" },
-    ]);
+    throw new ApiError(400, "This code has expired. Please request a new one.", [{ code: "OTP_EXPIRED" }]);
   }
 
   if (record.attempts >= AUTH.OTP_MAX_ATTEMPTS) {
     await record.deleteOne();
-    throw new ApiError(429, "Too many incorrect attempts. Please request a new code.", [
-      { code: "OTP_LOCKED" },
-    ]);
+    throw new ApiError(429, "Too many incorrect attempts. Please request a new code.", [{ code: "OTP_LOCKED" }]);
   }
 
   const isMatch = await isOtpMatch(otp, record.otpHash); // bcrypt is async
@@ -82,9 +76,7 @@ export const consumeOtp = async (user, purpose, otp) => {
 
     if (attemptsLeft <= 0) {
       await Otp.deleteOne({ _id: record._id });
-      throw new ApiError(429, "Too many incorrect attempts. Please request a new code.", [
-        { code: "OTP_LOCKED" },
-      ]);
+      throw new ApiError(429, "Too many incorrect attempts. Please request a new code.", [{ code: "OTP_LOCKED" }]);
     }
     throw new ApiError(400, `Incorrect code. ${attemptsLeft} attempt(s) left.`, [
       { code: "OTP_INVALID", attemptsLeft },
@@ -93,8 +85,6 @@ export const consumeOtp = async (user, purpose, otp) => {
 
   const deleted = await Otp.findOneAndDelete({ _id: record._id });
   if (!deleted) {
-    throw new ApiError(400, "This code has already been used. Please request a new one.", [
-      { code: "OTP_EXPIRED" },
-    ]);
+    throw new ApiError(400, "This code has already been used. Please request a new one.", [{ code: "OTP_EXPIRED" }]);
   }
 };
