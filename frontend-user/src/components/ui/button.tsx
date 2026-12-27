@@ -1,5 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -10,12 +11,11 @@ const buttonVariants = cva(
     "rounded-full border-2 border-transparent font-semibold",
     // motion: colour + shadow on hover (no lift)
     "transition-[box-shadow,background-color,color] duration-150",
-    "hover:shadow-brand",
+    "not-data-[disabled]:hover:shadow-brand",
     // focus: 3px soft green outline with a 2px gap
     "outline-none focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring/25",
-    // disabled
-    "disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none",
-    "data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
+    // disabled (Base UI adds data-disabled to every disabled button)
+    "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-85",
     // invalid
     "aria-invalid:border-destructive",
     // icons
@@ -24,12 +24,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-dark",
+        default: "bg-primary text-primary-foreground not-data-[disabled]:hover:bg-primary-dark",
         secondary: "bg-secondary text-secondary-foreground",
-        outline: "border-primary bg-transparent text-primary hover:bg-primary-soft",
-        ghost: "text-primary hover:bg-primary-soft hover:shadow-none",
-        destructive: "bg-destructive text-white hover:bg-destructive/90 focus-visible:outline-destructive/25",
-        link: "h-auto px-0 text-primary underline-offset-4 hover:underline hover:shadow-none",
+        outline: "border-primary bg-transparent text-primary not-data-[disabled]:hover:bg-primary-soft",
+        ghost: "text-primary not-data-[disabled]:hover:bg-primary-soft not-data-[disabled]:hover:shadow-none",
+        destructive:
+          "bg-destructive text-white not-data-[disabled]:hover:bg-destructive/90 focus-visible:outline-destructive/25",
+        link: "h-auto px-0 text-primary underline-offset-4 not-data-[disabled]:hover:underline not-data-[disabled]:hover:shadow-none",
       },
       size: {
         xs: "h-8 px-3 text-xs [&_svg:not([class*='size-'])]:size-3.5",
@@ -49,13 +50,37 @@ const buttonVariants = cva(
   },
 );
 
+type ButtonProps = ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /** Shows a spinner and blocks clicks, but keeps the full button colour. */
+    isLoading?: boolean;
+  };
+
 function Button({
   className,
   variant = "default",
   size = "default",
+  isLoading = false,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  return <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+}: ButtonProps) {
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
+      className={cn(
+        buttonVariants({ variant, size }),
+        isLoading && "data-disabled:cursor-wait data-disabled:opacity-100",
+        className,
+      )}
+      {...props}
+    >
+      {isLoading && <Spinner />}
+      {children}
+    </ButtonPrimitive>
+  );
 }
 
 export { Button, buttonVariants };

@@ -35,6 +35,7 @@
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
+  --color-skeleton: var(--skeleton);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
@@ -51,6 +52,10 @@
   --color-primary-soft: var(--primary-soft);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-hover: var(--highlight-hover);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-text: var(--highlight-text);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -66,64 +71,71 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-xl: calc(var(--radius) + 8px);
+  --radius-2xl: calc(var(--radius) * 2);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ===== Design 2: Community Green ===== */
+/* ===== Community Green + Marigold ===== */
 :root {
-  --radius: 1.25rem;
-  /* 20px */
+  --radius: 0.75rem;
+  /* 12px. Cards use rounded-xl = 20px */
 
-  --background: #F7FDFB;
-  --foreground: #134E4A;
+  --background: #FFFFFF;
+  --foreground: #12302C;
   --card: #FFFFFF;
-  --card-foreground: #134E4A;
+  --card-foreground: #12302C;
   --popover: #FFFFFF;
-  --popover-foreground: #134E4A;
+  --popover-foreground: #12302C;
 
   --primary: #0F766E;
   --primary-foreground: #FFFFFF;
   --primary-dark: #115E59;
   --primary-soft: #D5F3EE;
 
-  --secondary: #FFFFFF;
+  --secondary: #E3EEEB;
   --secondary-foreground: #064E3B;
 
-  --muted: #E9F7F3;
-  --muted-foreground: #5B7F7A;
+  --muted: #F1F8F6;
+  --muted-foreground: #4A6661;
 
-  --accent: #D5F3EE;
+  --skeleton: #D9E8E4;
+
+  --accent: #E1F1EE;
   --accent-foreground: #064E3B;
-  --highlight: #F59E0B;
-  --highlight-foreground: #422006;
+  /* Marigold: lost and found, small highlights. Always dark text on it. */
+  --highlight: #F5A524;
+  --highlight-foreground: #3B2300;
+  --highlight-hover: #E69512;
+  --highlight-soft: #FFF1D3;
+  --highlight-text: #7A4300;
 
-  --destructive: #DC2626;
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
   --destructive-soft: #FEE2E2;
-  --success: #15803D;
+  --success: #166534;
   --success-soft: #DCFCE7;
-  --warning: #B45309;
+  --warning: #92400E;
   --warning-soft: #FEF3C7;
 
-  --border: #CFE8E3;
-  --input: #CFE8E3;
+  --border: #D5E5E1;
+  --input: #718C87;
   --ring: #0F766E;
 
   --chart-1: #0F766E;
-  --chart-2: #F59E0B;
-  --chart-3: #115E59;
-  --chart-4: #5B7F7A;
+  --chart-2: #F5A524;
+  --chart-3: #7DBFB5;
+  --chart-4: #7A4300;
   --chart-5: #064E3B;
 
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #134E4A;
+  --sidebar-foreground: #12302C;
   --sidebar-primary: #0F766E;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #D5F3EE;
+  --sidebar-accent: #E1F1EE;
   --sidebar-accent-foreground: #064E3B;
-  --sidebar-border: #CFE8E3;
+  --sidebar-border: #D5E5E1;
   --sidebar-ring: #0F766E;
 }
 
@@ -141,6 +153,7 @@
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
+  --skeleton: oklch(0.35 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
