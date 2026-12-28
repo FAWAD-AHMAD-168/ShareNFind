@@ -24,10 +24,9 @@ export const register = asyncHandler(async (req, res) => {
 // POST /api/auth/verify-email
 export const verifyEmail = asyncHandler(async (req, res) => {
   const { email, otp } = req.body;
-  const { user, accessToken, refreshToken } = await authService.verifyEmail({ email, otp }, clientMeta(req));
+  const user = await authService.verifyEmail({ email, otp });
 
-  setAuthCookies(res, { accessToken, refreshToken });
-  res.status(200).json(new ApiResponse(200, { user: toPublicUser(user) }, "Email verified. You are now logged in."));
+  res.status(200).json(new ApiResponse(200, { user: toPublicUser(user) }, "Email verified. Please log in."));
 });
 
 // POST /api/auth/resend-verification-otp

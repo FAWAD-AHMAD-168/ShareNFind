@@ -34,8 +34,8 @@ export const registerUser = async ({ email, password, affiliation }) => {
   return user;
 };
 
-// Verifies the email and logs the user in, so they can continue onboarding
-export const verifyEmail = async ({ email, otp }, meta) => {
+// Verifies the email. The user logs in separately afterwards.
+export const verifyEmail = async ({ email, otp }) => {
   const user = await User.findOne({ email });
 
   if (!user) {
@@ -49,11 +49,9 @@ export const verifyEmail = async ({ email, otp }, meta) => {
 
   user.emailVerified = true;
   user.emailVerifiedAt = new Date();
-  user.lastLoginAt = new Date();
   await user.save();
 
-  const { accessToken, refreshToken } = await createSession(user, meta);
-  return { user, accessToken, refreshToken };
+  return user;
 };
 
 // Always succeeds from the caller's point of view, so it does not reveal which emails exist
