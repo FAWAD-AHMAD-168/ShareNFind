@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+import { CategoriesSection } from "@/features/categories/server/categories-section";
+
+export const metadata: Metadata = {
+  title: "Categories | ShareNFind Admin",
+};
+
 export default function CategoriesPage() {
-  return <h1 className="text-2xl font-bold">Categories</h1>;
+  return <CategoriesSection />;
 }
