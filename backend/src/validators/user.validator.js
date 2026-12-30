@@ -68,11 +68,16 @@ const text = (field, label, { min = 2, max = 100 } = {}) =>
     .isLength({ min, max })
     .withMessage(`${label} must be ${min} to ${max} characters`);
 
-// Allows a field only for the given role. Needs req.user, so run auth middleware first.
-const onlyFor = (role, label) => (_value, { req }) => {
-  if (req.user?.role !== role) throw new Error(`${label} is only for ${role}s`);
-  return true;
-};
+// Allows a field only for the given affiliation ("STUDENT" or "EMPLOYEE").
+// Needs req.user, so run auth middleware first.
+const onlyFor =
+  (affiliation, label) =>
+  (_value, { req }) => {
+    if (req.user?.affiliation !== affiliation) {
+      throw new Error(`${label} is only for ${affiliation.toLowerCase()} accounts`);
+    }
+    return true;
+  };
 
 export const updateProfileValidator = [
   text("fullName", "Full name")
@@ -86,7 +91,7 @@ export const updateProfileValidator = [
     .isIn(ALL_DEPARTMENTS)
     .withMessage("Please choose a valid department")
     .bail()
-    .custom((value, { req }) => req.user?.role === "employee" || ACADEMIC_DEPARTMENTS.includes(value))
+    .custom((value, { req }) => req.user?.affiliation === "EMPLOYEE" || ACADEMIC_DEPARTMENTS.includes(value))
     .withMessage("Students must choose an academic department"),
 
   text("universityIdNumber", "University ID number", { min: 3, max: 30 })
@@ -101,7 +106,7 @@ export const updateProfileValidator = [
     .isIn(PROGRAMS)
     .withMessage("Please choose a valid program")
     .bail()
-    .custom(onlyFor("student", "Program")),
+    .custom(onlyFor("STUDENT", "Program")),
 
   body("semester")
     .optional()
@@ -109,10 +114,10 @@ export const updateProfileValidator = [
     .withMessage("Semester must be a number from 1 to 8")
     .bail()
     .toInt()
-    .custom(onlyFor("student", "Semester")),
+    .custom(onlyFor("STUDENT", "Semester")),
 
   // Employee field
-  text("designation", "Designation").bail().custom(onlyFor("employee", "Designation")),
+  text("designation", "Designation").bail().custom(onlyFor("EMPLOYEE", "Designation")),
 
   // Optional fields
   body("phone")
