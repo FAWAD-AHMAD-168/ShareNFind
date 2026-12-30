@@ -68,7 +68,6 @@ const baseQueryWithRefresh: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQu
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithRefresh,
-  tagTypes: ["Auth", "Categories", "ItemListings"],
+  tagTypes: ["Auth", "Categories", "ItemListings", "Verification"],
   endpoints: () => ({}),
 });
-

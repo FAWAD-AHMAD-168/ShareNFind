@@ -37,7 +37,7 @@ export function AppSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/dashboard" aria-label="ShareNFind Admin dashboard" />}>
+            <SidebarMenuButton size="lg" render={<Link href="/dashboard" aria-label="ShareNFind Admin dashboard" className="hover:bg-muted transition-all duration-400" />}>
               <Image src="/images/logo-mark.png" alt="" width={32} height={32} className="size-8 shrink-0" />
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-xl font-bold">ShareNFind</span>
