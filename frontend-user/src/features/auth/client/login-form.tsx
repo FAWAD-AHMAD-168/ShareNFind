@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { AFTER_LOGIN_ROUTE } from "@/lib/routes";
+import { getAfterLoginRoute } from "@/lib/routes";
 
 import { FormInput } from "@/components/shared/form-input";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ export function LoginForm() {
     try {
       const response = await login(values).unwrap();
       toast.success(response.message);
-      router.replace(AFTER_LOGIN_ROUTE);
+      router.replace(getAfterLoginRoute(response.data.user));
     } catch (error) {
       const { code, message, errors } = getApiError(error);
 

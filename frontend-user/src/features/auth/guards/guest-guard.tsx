@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
-import { AFTER_LOGIN_ROUTE } from "@/lib/routes";
+import { getAfterLoginRoute } from "@/lib/routes";
 import { useGetMeQuery } from "@/store/api/auth/auth-api";
 import { useAppSelector } from "@/store/hooks";
 
@@ -17,8 +17,8 @@ export function GuestGuard({ children }: { children: ReactNode }) {
   const isLoggedIn = Boolean(user && data);
 
   useEffect(() => {
-    if (isLoggedIn) router.replace(AFTER_LOGIN_ROUTE);
-  }, [isLoggedIn, router]);
+    if (isLoggedIn && user) router.replace(getAfterLoginRoute(user));
+  }, [isLoggedIn, user, router]);
 
   return isLoggedIn ? null : children;
 }
