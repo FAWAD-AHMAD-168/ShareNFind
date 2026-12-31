@@ -23,6 +23,14 @@ const toApiError = (err) => {
     return new ApiError(status, MULTER_MESSAGES[err.code] ?? err.message, [{ field: err.field, code: err.code }]);
   }
 
+  // NEW: two people saved the same document at the same moment (optimisticConcurrency).
+  // Example: the owner edits an item while an admin approves it; the second save is refused.
+  if (err.name === "VersionError") {
+    return new ApiError(409, "This was changed by someone else at the same time. Please reload and try again.", [
+      { code: "CONFLICTING_UPDATE" },
+    ]);
+  }
+
   // Mongoose schema validation
   if (err.name === "ValidationError" && err.errors) {
     const errors = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));

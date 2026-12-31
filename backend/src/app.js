@@ -6,6 +6,7 @@ import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import { verificationRoutes, adminVerificationRoutes } from "./routes/verification.routes.js";
 import { categoryRoutes, adminCategoryRoutes } from "./routes/category.routes.js";
+import { itemRoutes, adminItemRoutes } from "./routes/item.routes.js";
 
 import { notFound, errorHandler } from "./middlewares/error.handler.js";
 
@@ -43,6 +44,8 @@ export const createApp = () => {
   app.use("/api/admin/verifications", adminVerificationRoutes);
   app.use("/api/categories", categoryRoutes);
   app.use("/api/admin/categories", adminCategoryRoutes);
+  app.use("/api/items", itemRoutes);
+  app.use("/api/admin/items", adminItemRoutes);
   app.use(notFound);
   app.use(errorHandler);
 

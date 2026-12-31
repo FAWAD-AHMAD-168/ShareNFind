@@ -83,5 +83,27 @@ export const sendVerificationRejectedEmail = ({ to, fullName, reason }) =>
     `),
   );
 
+export const sendItemApprovedEmail = ({ to, fullName, itemTitle }) =>
+  sendQuietly(
+    to,
+    "Your ShareNFind item is approved",
+    layout(`
+      <p>Hi ${escapeHtml(fullName || "there")},</p>
+      <p>Your item <strong>${escapeHtml(itemTitle)}</strong> has been approved and is now visible to other students and staff.</p>
+    `),
+  );
+
+export const sendItemRejectedEmail = ({ to, fullName, itemTitle, reason }) =>
+  sendQuietly(
+    to,
+    "Your ShareNFind item needs changes",
+    layout(`
+      <p>Hi ${escapeHtml(fullName || "there")},</p>
+      <p>Your item <strong>${escapeHtml(itemTitle)}</strong> was not approved.</p>
+      <p><strong>Reason:</strong> ${escapeHtml(reason || "Not specified")}</p>
+      <p>You can edit the item in My Listings and it will be sent for review again.</p>
+    `),
+  );
+
 // Add future emails here in the same pattern, e.g.:
 // export const sendBorrowRequestReceivedEmail = ({ to, ownerName, itemName, borrowerName }) => ...
