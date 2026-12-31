@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboardIcon, TagsIcon, BadgeCheckIcon } from "lucide-react";
+import { LayoutDashboardIcon, TagsIcon, BadgeCheckIcon, PackageIcon } from "lucide-react";
 import { NavUser } from "@/components/nav-user";
 import {
   Sidebar,
@@ -24,6 +24,7 @@ const links = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
   { title: "Verifications", href: "/dashboard/verifications", icon: BadgeCheckIcon },
   { title: "Categories", href: "/dashboard/categories", icon: TagsIcon },
+  { title: "Items", href: "/dashboard/items", icon: PackageIcon },
 ];
 
 export function AppSidebar() {
