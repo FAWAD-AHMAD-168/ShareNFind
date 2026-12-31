@@ -37,7 +37,7 @@ const itemImages = upload.array("images", MAX_ITEM_IMAGES);
 export const itemRoutes = Router();
 
 // Browsing needs a login; pending users can browse, only approved users can list items
-itemRoutes.use(authenticate, requireActive);
+itemRoutes.use(authenticate, requireActive, requireApproved);
 
 itemRoutes.get("/", browseItemsValidator, validate, browseItems);
 
